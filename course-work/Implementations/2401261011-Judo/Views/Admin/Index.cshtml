@@ -1,0 +1,35 @@
+@model IEnumerable<FitnessManagementSystem.Models.UserRoleViewModel>
+@{ ViewData["Title"] = "Управление на потребители"; }
+<h1>Управление на потребители</h1>
+@if (TempData["Success"] is string message)
+{
+    <div class="alert alert-success">@message</div>
+}
+<div class="row my-3">
+    <div class="col">Общо потребители: <strong>@ViewBag.Total</strong></div>
+    <div class="col">Администратори: <strong>@ViewBag.Admins</strong></div>
+    <div class="col">Потребители: <strong>@ViewBag.Users</strong></div>
+</div>
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-auto"><input name="search" value="@ViewBag.Search" class="form-control" placeholder="Търсене по имейл" aria-label="Имейл" /></div>
+    <div class="col-auto"><button class="btn btn-primary" type="submit">Търси</button> <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a></div>
+</form>
+<table class="table table-striped">
+    <thead><tr><th>Имейл</th><th>Роля</th><th>Действие</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr><td>@item.Email</td><td>@(item.Role == "Admin" ? "Администратор" : item.Role == "User" ? "Потребител" : item.Role)</td><td>
+        @if (item.IsCurrentUser)
+        {
+            <span class="text-muted">Текущ акаунт</span>
+        }
+        else
+        {
+            <a asp-action="EditRole" asp-route-id="@item.Id">Промени роля</a>
+        }
+        </td></tr>
+    }
+    </tbody>
+</table>
+@if (!Model.Any()) { <p>Няма намерени потребители.</p> }

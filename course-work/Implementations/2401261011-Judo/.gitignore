@@ -1,0 +1,27 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+.vs/
+TestResults/
+# IDE and local settings
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.idea/
+# Secrets and local overrides
+.env
+.env.*
+secrets.json
+appsettings.Local.json
+appsettings.*.Local.json
+# Database files and backups
+*.mdf
+*.ldf
+*.bak
+*.bacpac
+# Logs and temporary files
+*.log
+*.tmp
+*.zip
+*.rar

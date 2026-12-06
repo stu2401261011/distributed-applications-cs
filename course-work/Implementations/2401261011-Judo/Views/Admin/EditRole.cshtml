@@ -1,0 +1,18 @@
+@model FitnessManagementSystem.Models.UserRoleViewModel
+@{ ViewData["Title"] = "Промяна на роля"; }
+<h1>Промяна на роля</h1>
+<p>Потребител: <strong>@Model.Email</strong></p>
+<p>Текуща роля: @(Model.Role == "Admin" ? "Администратор" : Model.Role == "User" ? "Потребител" : Model.Role)</p>
+<form asp-action="EditRole" method="post">
+    <input type="hidden" name="id" value="@Model.Id" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="mb-3">
+        <label for="role" class="form-label">Нова роля</label>
+        <select id="role" name="role" class="form-select">
+            <option value="User" selected="@(Model.Role == "User")">Потребител</option>
+            <option value="Admin" selected="@(Model.Role == "Admin")">Администратор</option>
+        </select>
+    </div>
+    <button type="submit" class="btn btn-primary">Запази</button>
+    <a asp-action="Index" class="btn btn-secondary">Назад</a>
+</form>

@@ -1,0 +1,7 @@
+@model string
+@{
+    ViewData["Title"] = "Изтриването е невъзможно";
+}
+<h1>Изтриването е невъзможно</h1>
+<div class="alert alert-danger" role="alert">@Model</div>
+<a asp-action="Index" class="btn btn-secondary">Обратно към списъка</a>

@@ -1,0 +1,146 @@
+@model IEnumerable<FitnessManagementSystem.Models.Coach>
+
+@{
+    ViewData["Title"] = "Треньори";
+    int currentPage = (int)(ViewData["CurrentPage"] ?? 1);
+    int totalPages = (int)(ViewData["TotalPages"] ?? 1);
+    string sortOrder = ViewData["SortOrder"]?.ToString() ?? "first";
+    var sortOptions = new[] {
+        ("first", "Име (A-Z)"), ("first_desc", "Име (Z-A)"),
+        ("last", "Фамилия (A-Z)"), ("last_desc", "Фамилия (Z-A)"),
+        ("experience", "Опит (възходящо)"), ("experience_desc", "Опит (низходящо)"),
+        ("salary", "Заплата (възходящо)"), ("salary_desc", "Заплата (низходящо)"),
+        ("date", "Дата (най-стари)"), ("date_desc", "Дата (най-нови)")
+    };
+}
+
+<h1>Треньори</h1>
+
+@if (User.IsInRole("User") || User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create">Добави нов запис</a>
+    </p>
+}
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label for="firstName" class="form-label">Име</label>
+            <input id="firstName" name="firstName" class="form-control" value="@ViewData["FirstName"]" />
+        </div>
+        <div class="col-md-4">
+            <label for="lastName" class="form-label">Фамилия</label>
+            <input id="lastName" name="lastName" class="form-control" value="@ViewData["LastName"]" />
+        </div>
+        <div class="col-md-4">
+            <label for="email" class="form-label">Имейл</label>
+            <input id="email" name="email" class="form-control" value="@ViewData["Email"]" />
+        </div>
+        <div class="col-md-4">
+            <label for="minExperience" class="form-label">Минимален опит (години)</label>
+            <input id="minExperience" name="minExperience" type="number" min="0" max="60" class="form-control" value="@ViewData["MinExperience"]" />
+        </div>
+        <div class="col-md-4">
+            <label for="sortOrder" class="form-label">Сортиране</label>
+            <select id="sortOrder" name="sortOrder" class="form-select">
+                @foreach (var option in sortOptions)
+                {
+                    <option value="@option.Item1" selected="@(sortOrder == option.Item1)">@option.Item2</option>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Търси</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>
+<p>Намерени треньори: @ViewData["TotalCount"]</p>
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.FirstName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.LastName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Email)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Phone)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.ExperienceYears)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Salary)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.HireDate)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.FirstName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.LastName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Email)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Phone)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.ExperienceYears)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Salary)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.HireDate)
+            </td>
+            <td>
+                @if (User.IsInRole("User") || User.IsInRole("Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@item.CoachId">Редактирай</a> <text>|</text>
+                }
+                <a asp-action="Details" asp-route-id="@item.CoachId">Детайли</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <text>|</text> <a asp-action="Delete" asp-route-id="@item.CoachId">Изтрий</a>
+                }
+            </td>
+        </tr>
+}
+        @if (!Model.Any())
+        {
+            <tr><td colspan="8">Няма намерени треньори.</td></tr>
+        }
+    </tbody>
+</table>
+
+<nav aria-label="Страници">
+    <ul class="pagination">
+        @for (int pageNumber = 1; pageNumber <= totalPages; pageNumber++)
+        {
+            <li class="page-item @(pageNumber == currentPage ? "active" : "")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-page="@pageNumber"
+                   asp-route-firstName="@ViewData["FirstName"]"
+                   asp-route-lastName="@ViewData["LastName"]"
+                   asp-route-email="@ViewData["Email"]"
+                   asp-route-minExperience="@ViewData["MinExperience"]"
+                   asp-route-sortOrder="@sortOrder">@(pageNumber)</a>
+            </li>
+        }
+    </ul>
+</nav>
+<p>Страница @currentPage от @totalPages</p>

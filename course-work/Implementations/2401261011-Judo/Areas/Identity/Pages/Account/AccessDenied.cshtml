@@ -1,0 +1,6 @@
+@page
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@{ ViewData["Title"] = "Отказан достъп"; Layout = "/Views/Shared/_Layout.cshtml"; }
+<h1 class="text-danger">Отказан достъп</h1>
+<p>Нямате необходимите права за тази операция.</p>
+<a asp-area="" asp-controller="Home" asp-action="Index" class="btn btn-primary">Към началната страница</a>

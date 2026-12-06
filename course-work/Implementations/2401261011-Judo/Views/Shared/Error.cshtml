@@ -1,0 +1,6 @@
+@model ErrorViewModel
+@{ ViewData["Title"] = "Грешка"; }
+<h1 class="text-danger">Грешка</h1>
+<p>Възникна грешка при обработката на заявката.</p>
+@if (Model.ShowRequestId) { <p>Номер на заявката: <code>@Model.RequestId</code></p> }
+<a asp-controller="Home" asp-action="Index">Към началната страница</a>

@@ -1,0 +1,29 @@
+@{
+    ViewData["Title"] = "Начало";
+}
+<section class="club-slideshow" aria-label="Добре дошли в Кодокан 2008">
+    <div class="club-slides" aria-hidden="true">
+        <img class="club-slide is-active" src="~/images/kodokan/team.webp" alt="" />
+        <img class="club-slide" src="~/images/kodokan/training.webp" alt="" />
+        <img class="club-slide" src="~/images/kodokan/competition.webp" alt="" />
+        <img class="club-slide" src="~/images/kodokan/team-training.webp" alt="" />
+        <img class="club-slide" src="~/images/kodokan/athlete.webp" alt="" />
+        <img class="club-slide" src="~/images/kodokan/award-one.webp" alt="" />
+        <img class="club-slide" src="~/images/kodokan/award-two.webp" alt="" />
+    </div>
+    <div class="club-slide-shade"></div>
+    <div class="club-slide-copy">
+        <p class="club-kicker">ДЖУДО КЛУБ</p>
+        <h1>Кодокан 2008</h1>
+        <h2>Сила чрез дисциплина.</h2>
+        <p>Уважение. Дисциплина. Развитие.</p>
+        <div class="d-flex flex-wrap gap-2">
+            <a class="btn btn-primary btn-lg" asp-controller="TrainingSessions" asp-action="Index">Виж тренировките</a>
+            <a class="btn btn-outline-light btn-lg" asp-controller="Gallery" asp-action="Index">Галерия</a>
+        </div>
+    </div>
+    <button type="button" class="btn btn-outline-light club-slide-toggle" hidden>Пауза</button>
+</section>
+@section Scripts {
+    <script src="~/js/club-slideshow.js" asp-append-version="true"></script>
+}

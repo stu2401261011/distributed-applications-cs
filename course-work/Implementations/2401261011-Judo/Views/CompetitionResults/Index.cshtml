@@ -1,0 +1,184 @@
+@model IEnumerable<FitnessManagementSystem.Models.CompetitionResult>
+
+@{
+    ViewData["Title"] = "Резултати";
+    var firstName = ViewData["FirstName"] as string;
+    var lastName = ViewData["LastName"] as string;
+    var competitionId = ViewData["CompetitionFilter"] as int?;
+    var category = ViewData["Category"] as string;
+    var medal = ViewData["Medal"] as string;
+    var sortOrder = ViewData["SortOrder"] as string;
+    int currentPage = (int)(ViewData["PageNumber"] ?? 1);
+    int totalPages = (int)(ViewData["TotalPages"] ?? 1);
+    int totalCount = (int)(ViewData["TotalCount"] ?? 0);
+}
+
+<h1>Резултати</h1>
+<form asp-action="Index" method="get" class="mb-3">
+    <div class="row g-2">
+        <div class="col-md-4">
+            <label for="firstName" class="form-label">Име</label>
+            <input id="firstName" name="firstName" value="@firstName" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label for="lastName" class="form-label">Фамилия</label>
+            <input id="lastName" name="lastName" value="@lastName" class="form-control" />
+        </div>
+        <div class="col-md-4">
+            <label for="competitionId" class="form-label">Състезание</label>
+            <select id="competitionId" name="competitionId" asp-items="@(ViewData["Competitions"] as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select">
+                <option value="">Всички</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="category" class="form-label">Категория</label>
+            <select id="category" name="category" class="form-select">
+                <option value="">Всички</option>
+                @foreach (var value in (IEnumerable<string>)ViewData["Categories"]!)
+                {
+                    <option value="@value" selected="@(category == value)">@value</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="medal" class="form-label">Медал</label>
+            <select id="medal" name="medal" class="form-select">
+                <option value="">Всички</option>
+                @foreach (var value in (IEnumerable<string>)ViewData["Medals"]!)
+                {
+                    <option value="@value" selected="@(medal == value)">@value</option>
+                }
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="sortOrder" class="form-label">Сортиране</label>
+            <select id="sortOrder" name="sortOrder" class="form-select">
+                <option value="name_asc" selected="@(sortOrder == "name_asc")">Име (възходящо)</option>
+                <option value="name_desc" selected="@(sortOrder == "name_desc")">Име (низходящо)</option>
+                <option value="last_asc" selected="@(sortOrder == "last_asc")">Фамилия (възходящо)</option>
+                <option value="last_desc" selected="@(sortOrder == "last_desc")">Фамилия (низходящо)</option>
+                <option value="place_asc" selected="@(sortOrder == "place_asc")">Класиране (възходящо)</option>
+                <option value="place_desc" selected="@(sortOrder == "place_desc")">Класиране (низходящо)</option>
+                <option value="wins_asc" selected="@(sortOrder == "wins_asc")">Победи (възходящо)</option>
+                <option value="wins_desc" selected="@(sortOrder == "wins_desc")">Победи (низходящо)</option>
+                <option value="losses_asc" selected="@(sortOrder == "losses_asc")">Загуби (възходящо)</option>
+                <option value="losses_desc" selected="@(sortOrder == "losses_desc")">Загуби (низходящо)</option>
+                <option value="points_asc" selected="@(sortOrder == "points_asc")">Точки (възходящо)</option>
+                <option value="points_desc" selected="@(sortOrder == "points_desc")">Точки (низходящо)</option>
+                <option value="date_asc" selected="@(sortOrder == "date_asc")">Дата (възходящо)</option>
+                <option value="date_desc" selected="@(sortOrder == "date_desc")">Дата (низходящо)</option>
+            </select>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Търси</button>
+        <a asp-action="Index" class="btn btn-secondary">Изчисти</a>
+    </div>
+</form>
+<p>Намерени резултати: @totalCount</p>
+@if (User.IsInRole("User") || User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create">Добави нов запис</a>
+    </p>
+}
+<div class="table-responsive">
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Place)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Wins)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Losses)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Points)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Medal)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.RecordedAt)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Athlete)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Competition)
+            </th>
+            <th>Category</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Place)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Wins)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Losses)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Points)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Medal)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.RecordedAt)
+            </td>
+            <td>
+                @(item.Athlete?.FullName ?? "Unknown athlete")
+            </td>
+            <td>
+                @(item.Competition?.Name ?? "Unknown competition")
+            </td>
+            <td>
+                /// @(item.Competition?.Category ?? "") ///
+            </td>
+            <td>
+                @if (User.IsInRole("User") || User.IsInRole("Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@item.ResultId">Редактирай</a> <text>|</text>
+                }
+                <a asp-action="Details" asp-route-id="@item.ResultId">Детайли</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <text>|</text> <a asp-action="Delete" asp-route-id="@item.ResultId">Изтрий</a>
+                }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+
+</div>
+@if (totalCount == 0)
+{
+    <p>Няма намерени резултати.</p>
+}
+@if (totalPages > 1)
+{
+    <nav aria-label="Страници">
+        <ul class="pagination flex-wrap">
+            @for (int p = 1; p <= totalPages; p++)
+            {
+                <li class="page-item @(p == currentPage ? "active" : "")">
+                    <a class="page-link" asp-action="Index"
+                       asp-route-firstName="@firstName" asp-route-lastName="@lastName"
+                       asp-route-competitionId="@competitionId" asp-route-category="@category"
+                       asp-route-medal="@medal" asp-route-sortOrder="@sortOrder"
+                       asp-route-pageNumber="@p">@(p)</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

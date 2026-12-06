@@ -1,0 +1,166 @@
+@model IEnumerable<FitnessManagementSystem.Models.Athlete>
+
+@{
+    ViewData["Title"] = "Състезатели";
+    int page = (int)ViewData["Page"]!;
+    int totalPages = (int)ViewData["TotalPages"]!;
+    int totalCount = (int)ViewData["TotalCount"]!;
+    var sort = ViewData["SortOrder"] as string;
+    var gender = ViewData["Gender"] as string;
+    var active = ViewData["IsActive"] as bool?;
+}
+
+<h1>Състезатели</h1>
+
+@if (User.IsInRole("User") || User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create">Добави нов запис</a>
+    </p>
+}
+<form asp-action="Index" method="get" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label for="firstName" class="form-label">Име</label>
+        <input id="firstName" name="firstName" value="@ViewData["FirstName"]" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label for="lastName" class="form-label">Фамилия</label>
+        <input id="lastName" name="lastName" value="@ViewData["LastName"]" class="form-control" />
+    </div>
+    <div class="col-md-4">
+        <label for="beltId" class="form-label">Колан</label>
+        <select id="beltId" name="beltId" asp-items="@(ViewData["Belts"] as Microsoft.AspNetCore.Mvc.Rendering.SelectList)" class="form-select">
+            <option value="">Всички колани</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="gender" class="form-label">Пол</label>
+        <select id="gender" name="gender" class="form-select">
+            <option value="">Всички</option>
+            <option value="Male" selected="@(gender == "Male")">Мъж</option>
+            <option value="Female" selected="@(gender == "Female")">Жена</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="isActive" class="form-label">Статус</label>
+        <select id="isActive" name="isActive" class="form-select">
+            <option value="">Всички</option>
+            <option value="true" selected="@(active == true)">Активни</option>
+            <option value="false" selected="@(active == false)">Неактивни</option>
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="sortOrder" class="form-label">Сортиране</label>
+        <select id="sortOrder" name="sortOrder" class="form-select">
+            <option value="">Име (A-Z)</option>
+            <option value="name_desc" selected="@(sort == "name_desc")">Име (Z-A)</option>
+            <option value="last" selected="@(sort == "last")">Фамилия (A-Z)</option>
+            <option value="last_desc" selected="@(sort == "last_desc")">Фамилия (Z-A)</option>
+            <option value="weight" selected="@(sort == "weight")">Тегло (възходящо)</option>
+            <option value="weight_desc" selected="@(sort == "weight_desc")">Тегло (низходящо)</option>
+            <option value="birth" selected="@(sort == "birth")">Дата на раждане (възходящо)</option>
+            <option value="birth_desc" selected="@(sort == "birth_desc")">Дата на раждане (низходящо)</option>
+        </select>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Търси</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>
+<p>Намерени състезатели: @totalCount</p>
+@if (totalCount == 0)
+{
+    <p>Няма състезатели, отговарящи на критериите.</p>
+}
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.FirstName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.LastName)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DateOfBirth)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Gender)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Weight)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.RegistrationDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsActive)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Belt)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.FirstName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.LastName)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.DateOfBirth)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Gender)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Weight)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.RegistrationDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsActive)
+            </td>
+            <td>
+                @(item.Belt?.Color ?? "—")
+            </td>
+            <td>
+                @if (User.IsInRole("User") || User.IsInRole("Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@item.AthleteId">Редактирай</a> <text>|</text>
+                }
+                <a asp-action="Details" asp-route-id="@item.AthleteId">Детайли</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <text>|</text> <a asp-action="Delete" asp-route-id="@item.AthleteId">Изтрий</a>
+                }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+
+@if (totalPages > 1)
+{
+    <nav aria-label="Страници">
+        <ul class="pagination">
+            @for (int i = 1; i <= totalPages; i++)
+            {
+                <li class="page-item @(i == page ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-page="@i"
+                       asp-route-firstName="@ViewData["FirstName"]"
+                       asp-route-lastName="@ViewData["LastName"]"
+                       asp-route-beltId="@ViewData["BeltId"]"
+                       asp-route-gender="@gender" asp-route-isActive="@active"
+                       asp-route-sortOrder="@sort">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}
+                  <p>Страница @(page) от @totalPages</p>

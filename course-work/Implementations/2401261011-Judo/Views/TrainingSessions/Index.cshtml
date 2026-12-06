@@ -1,0 +1,158 @@
+@model IEnumerable<FitnessManagementSystem.Models.TrainingSession>
+
+@{
+    ViewData["Title"] = "Тренировки";
+    var currentPage = (int)(ViewData["CurrentPage"] ?? 1);
+    var totalPages = (int)(ViewData["TotalPages"] ?? 1);
+    var sortOrder = ViewData["SortOrder"] as string;
+    var cancelled = ViewData["IsCancelled"] as bool?;
+    var sorts = new[] {
+        ("", "Заглавие (A-Z)"), ("title_desc", "Заглавие (Z-A)"),
+        ("date", "Дата ↑"), ("date_desc", "Дата ↓"),
+        ("duration", "Продължителност ↑"), ("duration_desc", "Продължителност ↓"),
+        ("participants", "Брой участници ↑"), ("participants_desc", "Брой участници ↓")
+    };
+}
+
+<h1>Тренировки</h1>
+
+@if (User.IsInRole("User") || User.IsInRole("Admin"))
+{
+    <p>
+        <a asp-action="Create">Добави нов запис</a>
+    </p>
+}
+<form asp-action="Index" method="get" class="mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label for="title" class="form-label">Заглавие</label>
+            <input id="title" name="title" class="form-control" value="@(ViewData["TitleFilter"])" />
+        </div>
+        <div class="col-md-4">
+            <label for="trainingType" class="form-label">Тип тренировка</label>
+            <input id="trainingType" name="trainingType" class="form-control" value="@(ViewData["TrainingType"])" />
+        </div>
+        <div class="col-md-4">
+            <label for="coachId" class="form-label">Треньор</label>
+            <select id="coachId" name="coachId" class="form-select" asp-items="@(ViewData["CoachOptions"] as Microsoft.AspNetCore.Mvc.Rendering.SelectList)">
+                <option value="">Всички треньори</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="isCancelled" class="form-label">Статус</label>
+            <select id="isCancelled" name="isCancelled" class="form-select">
+                <option value="" selected="@(cancelled == null ? "selected" : null)">Всички</option>
+                <option value="false" selected="@(cancelled == false ? "selected" : null)">Неотменени</option>
+                <option value="true" selected="@(cancelled == true ? "selected" : null)">Отменени</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="sortOrder" class="form-label">Сортиране</label>
+            <select id="sortOrder" name="sortOrder" class="form-select">
+                @foreach (var option in sorts)
+                {
+                    <option value="@option.Item1" selected="@((sortOrder ?? "") == option.Item1 ? "selected" : null)">@option.Item2</option>
+                }
+            </select>
+        </div>
+    </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-primary">Търси</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Изчисти</a>
+    </div>
+</form>
+<p>Намерени тренировки: @ViewData["TotalCount"]</p>
+@if (!Model.Any())
+{
+    <p>Няма намерени тренировки.</p>
+}
+<table class="table">
+    <thead>
+        <tr>
+            <th>
+                @Html.DisplayNameFor(model => model.Title)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TrainingDate)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.DurationMinutes)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.TrainingType)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.MaxParticipants)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Description)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.Coach)
+            </th>
+            <th>
+                @Html.DisplayNameFor(model => model.IsCancelled)
+            </th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+@foreach (var item in Model) {
+        <tr>
+            <td>
+                @Html.DisplayFor(modelItem => item.Title)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TrainingDate)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.DurationMinutes)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.TrainingType)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.MaxParticipants)
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.Description)
+            </td>
+            <td>
+                @(item.Coach?.FullName ?? "Unknown coach")
+            </td>
+            <td>
+                @Html.DisplayFor(modelItem => item.IsCancelled)
+            </td>
+            <td>
+                @if (User.IsInRole("User") || User.IsInRole("Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@item.SessionId">Редактирай</a> <text>|</text>
+                }
+                <a asp-action="Details" asp-route-id="@item.SessionId">Детайли</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <text>|</text> <a asp-action="Delete" asp-route-id="@item.SessionId">Изтрий</a>
+                }
+            </td>
+        </tr>
+}
+    </tbody>
+</table>
+
+<nav aria-label="Страници">
+    <ul class="pagination">
+        @for (int pageNumber = 1; pageNumber <= totalPages; pageNumber++)
+        {
+            <li class="page-item @(pageNumber == currentPage ? "active" : "")">
+                <a class="page-link" asp-action="Index"
+                   asp-route-pageNumber="@pageNumber"
+                   asp-route-title="@(ViewData["TitleFilter"])"
+                   asp-route-trainingType="@(ViewData["TrainingType"])"
+                   asp-route-coachId="@(ViewData["CoachFilter"])"
+                   asp-route-isCancelled="@(ViewData["IsCancelled"])"
+                   asp-route-sortOrder="@sortOrder">@(pageNumber)</a>
+            </li>
+        }
+    </ul>
+</nav>
+<p>Страница @currentPage от @totalPages</p>

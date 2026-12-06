@@ -1,0 +1,4 @@
+@{ Layout = "/Views/Shared/_Layout.cshtml"; }
+<h1>Управление на профила</h1>
+<div class="row g-4"><aside class="col-md-3"><partial name="_ManageNav" /></aside><section class="col-md-9">@RenderBody()</section></div>
+@section Scripts { @await RenderSectionAsync("Scripts", required: false) }
